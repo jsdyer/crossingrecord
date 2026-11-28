@@ -103,6 +103,7 @@ def publish(stage, base):
 <section><h2>Road work and sources</h2><p>{escape(project['text'])} Langley City lists this work as completed and gives an estimated schedule in {reference}.</p>
 <p>Traffic volume, reporting practices and other conditions can vary between years. These counts alone cannot establish the effect of the project.</p>
 <ul><li><a href="{pc}">Langley City project record</a></li><li><a href="{workbook}">ICBC reported crashes workbook</a> · source checked {escape(data['retrieved'])}</li></ul>
+<p>For a wider comparison, <a href="https://coolcode.ca/collisionledger/places/british-columbia/">see BC road deaths and injuries by year</a>. Transport Canada’s rates describe people across the whole province. ICBC counts crashes at this junction.</p>
 <p>Contains information licensed under ICBC’s Open Data Licence.</p></section>
 <footer><a href="../">Browse all documented junction projects</a><a href="../../?{query}">Explore this junction</a></footer>"""
         folder = stage / route
@@ -116,6 +117,7 @@ def publish(stage, base):
     directory_content = f"""<section><h2>Junctions with matched project records</h2>
 <ul class="project-profiles">{listing}</ul></section>
 <section><h2>How projects are compared</h2><p>Each profile matches a City project to an exact ICBC junction label. It uses equally long periods of complete calendar years before and after the project year, and shows every available annual count separately.</p>
+<p><a href="https://coolcode.ca/collisionledger/places/british-columbia/">Compare BC road deaths and injuries with the national rate</a>. These figures count people across the province.</p>
 <p><a href="../">Explore the full Langley intersection map</a> · <a href="{escape(data['source'], quote=True)}">ICBC reported crashes workbook</a></p></section>"""
     (directory / "index.html").write_text(layout("Langley road projects and intersection crash histories", subtitle,
            base + "junctions/", "../", "Langley intersection project records", directory_content), encoding="utf-8")

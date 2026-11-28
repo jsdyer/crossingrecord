@@ -4,6 +4,7 @@ Compare ICBC crash counts at Langley intersections before and after documented r
 
 <!-- coolcode:guide -->
 Select a dot on the junction map or search by road name. Choose a Langley junction and compare annual averages on either side of a reference year. Douglas Crescent at 203 Street and 56 Avenue at 201A Street have linked, completed city projects. The project year is excluded from both periods. Counts represent crashes reported to ICBC, and the view shows how many years support each average.
+Open the British Columbia profile in Collision Ledger to compare annual provincial road death and injury rates with Canada.
 <!-- /coolcode:guide -->
 
 ## Published junction profiles

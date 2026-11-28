@@ -31,6 +31,7 @@ def main():
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.route("https://tile.openstreetmap.org/**", lambda route: route.abort())
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
+                assert page.get_by_role("link", name="compare BC road deaths and injuries").get_attribute("href") == "https://coolcode.ca/collisionledger/places/british-columbia/"
                 page.locator("#explore").wait_for()
                 page.locator("#tile-notice").wait_for()
                 page.unroute("https://tile.openstreetmap.org/**")
