@@ -90,6 +90,9 @@ def main():
                 page.wait_for_function("document.querySelector('#first').value === 'BRAID ST & BRUNETTE AVE'")
                 assert page.locator('#municipality').input_value() == 'new-westminster'
                 assert page.locator('#turnexample').is_hidden()
+                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/?municipality=new-westminster")
+                page.wait_for_function("document.querySelector('#value2').textContent.includes('/ year')")
+                assert '/ year' in page.locator('#value1').inner_text()
                 assert '535' in page.locator('#edition').inner_text() or 'named junctions' in page.locator('#edition').inner_text()
                 page.locator('#search').fill('ROYAL AVE')
                 page.locator('#first').select_option('ROYAL AVE & SIXTH ST')

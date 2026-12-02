@@ -28,7 +28,8 @@ start(edition => {
     return pivot && !data.years.includes(pivot) ? [...data.years, pivot].sort((a,b) => a-b) : data.years;
   }
   const initialYears = yearOptions(selected);
-  setOptions('year', initialYears, String(initialYears.includes(year) ? year : data.projects[selected]?.year ?? data.years.at(-1)));
+  const defaultYear = secondary ? initialYears[Math.floor(initialYears.length / 2)] : (data.projects[selected]?.year ?? data.years.at(-1));
+  setOptions('year', initialYears, String(initialYears.includes(year) ? year : defaultYear));
   el('window').value = initial.get('window') === 'matched' ? 'matched' : 'all';
   el('first').addEventListener('change',()=>{
     const project = data.projects[el('first').value];
