@@ -1,12 +1,13 @@
 {
   "id": "crossingrecord",
   "title": "Crossing Record",
-  "description": "Map Langley junctions and compare ICBC crash counts before and after documented road work.",
+  "description": "Search reported intersection crashes in Langley and New Westminster, map named junctions and compare yearly ICBC counts.",
   "category": "explorers",
   "tags": [
     "langley",
     "roads",
-    "crashes"
+    "crashes",
+    "New Westminster"
   ],
   "icon": "signpost-big",
   "url": "/crossingrecord/",
@@ -15,7 +16,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "ICBC supplies approximate junction coordinates and yearly crash counts. Langley City project records identify selected road improvements.",
+    "detail": "ICBC’s workbook supplies annual counts and approximate junction coordinates for Langley and New Westminster. Langley project records document selected road improvements.",
     "cadence": "Monthly",
     "probes": [
       {

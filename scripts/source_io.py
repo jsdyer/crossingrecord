@@ -34,7 +34,7 @@ def previous_project_years(previous, edition):
 
 
 def publish(edition):
-    edition["count"] = len(edition["sites"])
+    edition["count"] = len(edition["sites"]) + sum(len(area["sites"]) for area in edition.get("areas", {}).values())
     edition["retrieved"] = datetime.now(timezone.utc).date().isoformat()
     if EDITION.exists():
         archived = previous_project_years(json.loads(EDITION.read_text(encoding="utf-8")), edition)

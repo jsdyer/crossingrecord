@@ -31,7 +31,6 @@ export async function start(setup) {
     const edition = await response.json();
     el('explore').hidden = false;
     setup(edition);
-    put('edition', 'Data retrieved ' + edition.retrieved + ' · Coverage ' + edition.start + ' to ' + edition.end);
   } catch (err) {
     put('edition', 'The published data could not be loaded. Reload to try again.');
     console.error(err);

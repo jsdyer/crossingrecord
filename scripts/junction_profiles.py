@@ -26,14 +26,14 @@ def span(years):
     return f"{years[0]}–{years[-1]}" if len(years) > 1 else str(years[0])
 
 
-def layout(title, description, canonical, prefix, heading, content):
+def layout(title, description, canonical, prefix, heading, content, place="Langley"):
     return f"""<!doctype html>
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)} · CoolCode</title><meta name="description" content="{escape(description, quote=True)}">
 <link rel="canonical" href="{escape(canonical, quote=True)}"><link rel="stylesheet" href="{prefix}style.css">
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
 <body><main><nav aria-label="Site"><a href="https://coolcode.ca/">CoolCode.ca</a><a href="{prefix}">Crossing Record</a></nav>
-<header><p class="tool-name">Langley, British Columbia</p><h1>{escape(heading)}</h1><p>{escape(description)}</p></header>
+<header><p class="tool-name">{escape(place)}, British Columbia</p><h1>{escape(heading)}</h1><p>{escape(description)}</p></header>
 {content}</main></body></html>"""
 
 
@@ -121,6 +121,21 @@ def publish(stage, base):
 <p><a href="../">Explore the full Langley intersection map</a> · <a href="{escape(data['source'], quote=True)}">ICBC reported crashes workbook</a></p></section>"""
     (directory / "index.html").write_text(layout("Langley road projects and intersection crash histories", subtitle,
            base + "junctions/", "../", "Langley intersection project records", directory_content), encoding="utf-8")
+    area = data.get('areas', {}).get('new-westminster')
+    if area:
+        route = 'new-westminster/'
+        label = area['example'] if area['example'] in area['sites'] else next(iter(area['sites']))
+        annual = area['sites'][label]
+        rows = ''.join(f'<tr><th scope="row">{year}</th><td>{count}</td><td>{casualty}</td></tr>' for year,(count,casualty) in zip(years, annual))
+        mapped = len(area['locations']); total = len(area['sites'])
+        url = '../?' + urlencode({'municipality': 'new-westminster', 'junction': label, 'year': years[len(years)//2]})
+        wording = f'ICBC records {total:,} named New Westminster junctions between {years[0]} and {years[-1]}. Search the municipality or compare the yearly crash counts at {label}.'
+        content = f'<section><h2>{escape(label)}</h2><table><caption>ICBC annual reported crashes at the exact published junction label</caption><thead><tr><th scope="col">Year</th><th scope="col">All reported crashes</th><th scope="col">Casualty crashes</th></tr></thead><tbody>{rows}</tbody></table><p><a href="{escape(url, quote=True)}">Explore this junction and other New Westminster intersections</a></p></section>'
+        content += f'<section><h2>Map and record coverage</h2><p>{mapped:,} of {total:,} named junctions have at least one approximate coordinate. {total-mapped} have no published point. Exact ICBC labels can join several roads or include turning lanes. Counts follow the municipality assigned by the source.</p><p>Casualty crashes are the subset of reported crashes involving injury or death. A zero in a year means the selected extract contains no matching report. Comparing personal risk would also require travel exposure over comparable periods.</p><p><a href="{escape(data["source"], quote=True)}">ICBC source workbook</a> · <a href="https://www.icbc.com/about-icbc/newsroom/Statistics">ICBC statistics and open-data licence</a></p></section>'
+        target = stage / route
+        target.mkdir()
+        (target / 'index.html').write_text(layout('New Westminster intersection crash history', wording, base+route, '../', 'New Westminster intersection crash history', content, 'New Westminster'), encoding='utf-8')
+        add_url(base + route)
     ET.ElementTree(sitemap).write(stage / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     data["projectProfiles"] = profiles
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

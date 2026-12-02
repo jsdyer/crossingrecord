@@ -3,8 +3,7 @@
 Compare ICBC crash counts at Langley intersections before and after documented road work. [Open the tool](https://coolcode.ca/crossingrecord/).
 
 <!-- coolcode:guide -->
-Select a dot on the junction map or search by road name. Choose a Langley junction and compare annual averages on either side of a reference year. Douglas Crescent at 203 Street and 56 Avenue at 201A Street have linked, completed city projects. The project year is excluded from both periods. Counts represent crashes reported to ICBC, and the view shows how many years support each average.
-Open the British Columbia profile in Collision Ledger to compare annual provincial road death and injury rates with Canada.
+Choose New Westminster to see ICBC’s yearly counts for Braid Street at Brunette Avenue, or search another exact intersection label. The municipality selector keeps coordinate coverage and project records tied to the selected city. Langley’s matched road-work comparisons still show the source project and complete years.
 <!-- /coolcode:guide -->
 
 ## Published junction profiles
@@ -34,3 +33,7 @@ Public GitHub repositories can have scheduled workflows disabled after 60 days o
 
 This is an interim mitigation, not a scheduling guarantee: GitHub does not document active-workflow renewal as a permanent exemption, and scheduled runs can be delayed or dropped. A scheduler on our own Linux server is the planned independent trigger. The guard does not collect data, create dummy commits, or change source/check timestamps; successful collection and published data freshness still need monitoring.
 <!-- /schedule-reliability -->
+
+## New Westminster junctions
+
+[Open the New Westminster example](https://coolcode.ca/crossingrecord/new-westminster/). The existing monthly ICBC workbook import now selects the exact `NEW WESTMINSTER` municipality alongside `LANGLEY`. Both series require the same calendar years, intersection flag `Y`, a nonempty source junction label and a supported crash severity. Searchable records survive missing coordinates. Labels stay separate by municipality, and duplicate coordinates for one label do not multiply its crash count. Traffic exposure is unavailable for New Westminster. Its results include no project-effect estimate. The public edition's `count` sums named junction labels across both municipalities. The existing refresh and Pages workflows publish the expanded edition together.

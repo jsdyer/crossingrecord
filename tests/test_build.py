@@ -61,7 +61,14 @@ class BuildTests(unittest.TestCase):
         directory = (site / "junctions/index.html").read_text()
         self.assertIn(base + "junctions/", urls)
         self.assertIn('href="./junctions/"', (site / "index.html").read_text())
-        self.assertEqual(len(urls), 1 + len(data["projectProfiles"]))
+        self.assertEqual(len(urls), 2 + len(data["projectProfiles"]))
+        self.assertIn(base + "new-westminster/", urls)
+        area = data["areas"]["new-westminster"]
+        self.assertTrue(set(area["locations"]) <= set(area["sites"]))
+        self.assertEqual(data["count"], len(data["sites"])+len(area["sites"]))
+        article = (site / "new-westminster/index.html").read_text()
+        for year,(total,casualty) in zip(data["years"],area["sites"][area["example"]]):
+            self.assertIn(f'<th scope="row">{year}</th><td>{total}</td><td>{casualty}</td>', article)
         self.assertLessEqual(set(data["projectProfiles"]), set(data["projects"]))
         for label, profile in data["projectProfiles"].items():
             path = profile["path"]

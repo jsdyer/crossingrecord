@@ -84,6 +84,17 @@ def main():
                     assert "excludes the city’s project year" in page.locator("#finding").inner_text()
                     page.locator("#profilelink").click()
                     assert page.locator("h1").inner_text() == profile["name"]
+                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
+                page.get_by_role('link', name='New Westminster junction records').click()
+                page.get_by_role('link', name='Explore this junction and other New Westminster intersections').click()
+                page.wait_for_function("document.querySelector('#first').value === 'BRAID ST & BRUNETTE AVE'")
+                assert page.locator('#municipality').input_value() == 'new-westminster'
+                assert page.locator('#turnexample').is_hidden()
+                assert '535' in page.locator('#edition').inner_text() or 'named junctions' in page.locator('#edition').inner_text()
+                page.locator('#search').fill('ROYAL AVE')
+                page.locator('#first').select_option('ROYAL AVE & SIXTH ST')
+                page.reload(); page.wait_for_function("document.querySelector('#first').value === 'ROYAL AVE & SIXTH ST'")
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: project subpath, data, filters and mobile layout")
