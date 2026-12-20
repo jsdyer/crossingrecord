@@ -1,6 +1,6 @@
 import {junctionMap} from './junction-map.mjs';
 import { el, put, setOptions, showLink, start, table } from './ui.mjs';
-import { periods } from './model.mjs';
+import { periods, junctionsMatching, comparisonBars } from './model.mjs';
 start(edition => {
   const initial = new URLSearchParams(location.search);
   const areas = edition.areas || {};
@@ -19,8 +19,10 @@ start(edition => {
   put('edition', `${secondary?.name || 'Langley'} · ${Object.keys(data.sites).length.toLocaleString('en-CA')} named junctions · ${withCoordinates.toLocaleString('en-CA')} with coordinates · ${edition.start}–${edition.end} · Source checked ${edition.retrieved}`);
   const sites = Object.keys(data.sites), projects = Object.keys(data.projects);
   const measures = ['All reported crashes','Casualty crashes'];
+  const directory = [...projects,...sites.filter(s => !projects.includes(s))];
   const selected = sites.includes(initial.get('junction')) ? initial.get('junction') : (secondary?.example && sites.includes(secondary.example) ? secondary.example : projects[0] || sites[0]);
-  setOptions('first',[...projects,...sites.filter(s => !projects.includes(s))],selected);
+  setOptions('first',directory,selected);
+  if (secondary) el('search').placeholder = 'e.g. Braid St';
   setOptions('second',measures,initial.get('measure') === 'casualty' ? measures[1] : measures[0]);
   const year = Number(initial.get('year'));
   function yearOptions(site) {
@@ -45,15 +47,60 @@ start(edition => {
   const countSite = '208 ST & 88 AVE & TURNING LANE';
   el('turnexample').addEventListener('click',()=>{
     el('search').value = '';
-    setOptions('first',sites,countSite); el('first').dispatchEvent(new Event('change',{bubbles:true}));
-  });
-  el('search').addEventListener('input',()=>{
-    const filter = el('search').value.trim().toUpperCase();
-    const matches = sites.filter(s => s.includes(filter));
-    const prior = el('first').value;
-    setOptions('first',matches,matches.includes(prior) ? prior : matches[0]);
+    setOptions('first',directory,countSite);
     el('first').dispatchEvent(new Event('change',{bubbles:true}));
+    el('current-junction').focus();
   });
+  let lastSite = selected;
+  function filterJunctions() {
+    const matches = junctionsMatching(directory, el('search').value);
+    const site = matches.includes(lastSite) ? lastSite : matches[0];
+    setOptions('first', matches, site);
+    if (site && site !== lastSite) el('first').dispatchEvent(new Event('change',{bubbles:true}));
+    else render(true);
+  }
+  el('search').addEventListener('input',filterJunctions);
+  el('clear-search').addEventListener('click',()=>{
+    el('search').value = '';
+    filterJunctions();
+    el('search').focus();
+  });
+  // The year buttons and the select share a single source of truth.
+  el('annual-bars').addEventListener('click',event=>{
+    const button = event.target.closest('button[data-year]');
+    if (!button) return;
+    const year = button.dataset.year;
+    if (el('year').value === year) return;
+    el('year').value = year;
+    el('year').dispatchEvent(new Event('change',{bubbles:true}));
+    el('annual-bars').querySelector('button[aria-pressed=true]')?.focus({preventScroll:true});
+  });
+  function showAnnual(bars, options, measure, matched) {
+    const columns = bars.map(({year,count,period,fraction},i)=>{
+      el('history').tBodies[0].rows[i].dataset.period = period;
+      const column = document.createElement('button');
+      column.type = 'button';
+      column.dataset.period = period;
+      column.dataset.year = year;
+      const reference = period === 'excluded';
+      column.setAttribute('aria-pressed',String(reference));
+      column.disabled = !options.includes(year);
+      const note = reference ? 'Excluded reference year' : period === 'outside' ?
+        'Outside the comparison period' : period + ' the reference year';
+      column.setAttribute('aria-label',year + ', ' + measure + ', ' + count + '. ' + note);
+      const number = document.createElement('span');
+      number.textContent = count;
+      number.style.setProperty('--height', (fraction * 60) + '%');
+      column.append(number, String(year));
+      return column;
+    });
+    el('annual-bars').replaceChildren(...columns);
+    const oneSide = ['before', 'after'].some(side => !bars.some(bar => bar.period === side));
+    put('chart-tip', matched ?
+      'The striped project year and any grey years are excluded. Choose a different year to leave the matched comparison.' :
+      oneSide ? 'One side has no observations. Choose a year in the middle to compare both sides.' :
+      'Choose a year to exclude it and compare the years on either side.');
+  }
   function syncLocation(site) {
     const url = new URL(location.href);
     for (const key of ['junction', 'year', 'measure', 'window']) url.searchParams.delete(key);
@@ -68,14 +115,21 @@ start(edition => {
   function render(updateURL = false) {
     const site = el('first').value, ref = Number(el('year').value), counts = data.sites[site];
     const hasSite = Boolean(site);
-    for (const node of el('explore').children) {
-      if (!node.classList.contains('controls')) node.hidden = !hasSite;
+    const size = el('first').options.length;
+    put('matches',size.toLocaleString('en-CA') + (size === 1 ? ' junction' : ' junctions') +
+      (el('search').value.trim() ? ' found' : ' available'));
+    el('clear-search').hidden = !el('search').value;
+    for (const selector of ['.metrics','#current-junction','#chart','.map','.annual','#review']) {
+      el('explore').querySelector(selector).hidden = !hasSite;
     }
+    for (const key of ['first','second','year']) el(key).disabled = !hasSite;
     if (!hasSite) {
-      put('finding','No matching junction. Try a street number or a shorter road name.'); el('finding').hidden = false;
+      el('window-control').hidden = true;
+      put('finding','No matching junction. Try a street number or a shorter road name.');
       if (updateURL) syncLocation('');
       return;
     }
+    lastSite = site;
     put('current-junction', site);
     drawMap(site, el('search').value, Array.from(el('first').options, option => option.value));
     put('turns', site === countSite
@@ -102,14 +156,18 @@ start(edition => {
       put('value'+(i+1),mean === null ? 'Unavailable' : mean.toFixed(1) + ' / year');
     });
     put('finding', 'Average ' + (idx ? 'casualty crashes' : 'reported crashes') + ' per year. ' +
-        (matched ? 'Matched complete calendar years: ' + selectedYears.join(', ') + '. The project year is excluded.'
+        (matched ? 'Complete years compared are ' + selectedYears.join(', ') + '. The project year is excluded.'
           : project?.year === ref ? 'The comparison excludes the city’s project year.' : 'The reference year is user-selected.'));
     table('history',['Year','Reported crashes','Casualty crashes'],[...byYear.keys()].sort((a,b) => a-b)
       .map(y => [archive[y] && !data.years.includes(y) ? y + ' · source checked ' + archive[y].retrieved : y, ...byYear.get(y)]));
+    showAnnual(comparisonBars(byYear,selectedYears,ref,idx),yearOptions(site),measures[idx],matched);
     put('project',project ? project.year + ' · ' + project.text : 'This edition has no documented project for this junction.');
     el('projectlink').hidden = !project;
     if (project) showLink('projectlink',project.url);
     if (updateURL) syncLocation(site);
   }
-  el('explore').addEventListener('change',() => render(true)); render();
+  for (const id of ['first','second','year','window']) {
+    el(id).addEventListener('change',() => render(true));
+  }
+  render();
 });

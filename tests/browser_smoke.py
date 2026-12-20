@@ -51,6 +51,23 @@ def main():
                 page.locator("#search").fill("xyz-nothing")
                 assert "No matching" in page.locator("#finding").inner_text()
                 assert page.locator(".metrics").is_hidden()
+                assert page.locator("#annual-bars").is_hidden()
+                page.locator("#clear-search").click()
+                assert page.locator("#search").input_value() == ""
+                assert page.locator("#first").input_value() == "208 ST & 88 AVE & TURNING LANE"
+                page.locator("#search").fill("88 Avenue at 208 Street")
+                assert page.locator("#first").input_value() == "208 ST & 88 AVE & TURNING LANE"
+                assert "88+Avenue" not in page.url
+                bars = page.locator("#annual-bars button")
+                assert bars.count() == page.locator("#history tbody tr").count()
+                assert bars.locator("span").all_text_contents() == page.locator("#history tbody td:last-child").all_text_contents()
+                pivot = bars.nth(1).get_attribute("data-year")
+                bars.nth(1).click()
+                assert page.locator("#year").input_value() == pivot
+                assert bars.nth(1).get_attribute("aria-pressed") == "true"
+                assert "year=" + pivot in page.url
+                page.locator("#clear-search").click()
+                assert page.locator("#year").input_value() == pivot
                 page.locator("#search").fill("201A ST")
                 assert page.locator("#first option").count() >= 1
                 page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
@@ -79,6 +96,8 @@ def main():
                                                 [y for y in profile["pairedYears"] if y > profile["year"]]), 1):
                         mean = sum(annual[y][0] for y in period) / len(period)
                         assert page.locator(f"#value{i}").inner_text() == f"{mean:.1f} / year"
+                    assert page.locator('#annual-bars [data-period="excluded"]').get_attribute('data-year') == str(profile["year"])
+                    assert page.locator('#annual-bars [data-period="before"], #annual-bars [data-period="after"]').count() == len(profile['pairedYears'])
                     page.locator("#window").select_option("all")
                     assert "window=matched" not in page.url
                     assert "excludes the city’s project year" in page.locator("#finding").inner_text()

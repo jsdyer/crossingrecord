@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280">
+  <!-- A schematic crossing, not an illustration of a specific junction. -->
+  <defs>
+    <pattern id="blocks" patternUnits="userSpaceOnUse" width="22" height="22">
+      <path d="M22 0H0V22" fill="none" stroke="#d5ebc4" stroke-width=".7" opacity=".31"/>
+    </pattern>
+    <g id="corner">
+      <path d="M53 255V79Q53 53 79 53H310V255Z" fill="#19584f" stroke="#88c3ab" stroke-width="12"/>
+      <path d="M61 255V78Q61 61 78 61H305V255Z" fill="url(#blocks)" stroke="#124540" stroke-width="1.5"/>
+      <path d="M46 252V77Q46 46 77 46H310" fill="none" stroke="#c2dfce" stroke-width="1.5"/>
+      <path d="M3 255V83" stroke="#ffcc54" stroke-width="1.4"/>
+      <path d="M22 255V84" stroke="#c2dfce" stroke-width="1.5" stroke-dasharray="12 11"/>
+      <path d="M-39 66H39" stroke="#e2eee3" stroke-width="13" stroke-dasharray="5 4"/>
+      <path d="M-43 79H-3" stroke="#e2eee3" stroke-width="2.3"/>
+      <path d="M-1 84H-41M-42 84V253" fill="none" stroke="#93bbac" stroke-width="1" opacity=".6"/>
+      <path d="M-12 117V96m-5 6 5-7 5 7" stroke="#e2eee3" stroke-width="2" fill="none" stroke-linejoin="round"/>
+      <path d="M-33 118v-10q0-6-6-6h-3m5 5-6-5 6-5" stroke="#e2eee3" stroke-width="1.8" fill="none"/>
+      <path d="M49 77h5m-5 3h5m-5 3h5" stroke="#ffcf59" stroke-width="2"/>
+    </g>
+    <g id="tree">
+      <circle r="14" cx="4" cy="4" fill="#072f30" opacity=".55"/>
+      <circle r="14" fill="#318478" stroke="#a6d69c" stroke-width="1.4"/>
+      <path d="M-10 1a10 10 0 0 1 10-11" fill="none" stroke="#c5e893" stroke-width="2.7"/>
+      <path d="M-4 0H4M0-4V4" stroke="#165c51" stroke-width="1.5"/>
+    </g>
+    <g id="car">
+      <rect x="-4" y="-9" width="13" height="25" rx="4" fill="#031e20" opacity=".7"/>
+      <rect x="-6.5" y="-12.5" width="13" height="25" rx="4" fill="currentColor"/>
+      <path d="M-5-7H5L4-3H-4ZM-5 9H5L4 6H-4Z" fill="#14363c"/>
+      <path d="M-5-1v5m10-5v5" stroke="#336269" stroke-width="1"/>
+      <path d="M-5-11h3m4 0h3" stroke="#fff" stroke-width="2"/>
+    </g>
+  </defs>
+  <g transform="translate(247 142) rotate(-18)">
+    <rect x="-320" y="-250" width="640" height="500" fill="#103239"/>
+    <use href="#corner"/><use href="#corner" transform="rotate(90)"/>
+    <use href="#corner" transform="rotate(180)"/><use href="#corner" transform="rotate(-90)"/>
+    <g stroke="#94c9af" stroke-width="1.3" fill="#20695f">
+      <path d="M-145-80h-102v-78h148v40h-46Z"/>
+      <path d="M96 112h35V81h62v101H96Z"/>
+      <path d="M-95 100h-136v66h124Z"/>
+      <path d="M148-88h91v-78h-52v37h-39Z"/>
+    </g>
+    <use href="#tree" x="-82" y="-83"/><use href="#tree" x="-111" y="-91"/>
+    <use href="#tree" x="-82" y="-119"/><use href="#tree" x="84" y="-79"/>
+    <use href="#tree" x="112" y="-88"/><use href="#tree" x="139" y="-77"/>
+    <use href="#tree" x="-101" y="82"/><use href="#tree" x="-155" y="81"/>
+    <use href="#tree" x="87" y="83"/><use href="#tree" x="217" y="75"/>
+    <use href="#car" transform="translate(-33 139)" color="#f8bf3b"/>
+    <use href="#car" transform="translate(12 -130) rotate(180)" color="#e1eee4"/>
+    <use href="#car" transform="translate(146 12) rotate(90)" color="#8acfc6"/>
+    <use href="#car" transform="translate(183 -33) rotate(-90)" color="#ffd05b"/>
+    <use href="#car" transform="translate(-146 33) rotate(90)" color="#ff8a59"/>
+    <use href="#car" transform="translate(-188 33) rotate(90)" color="#e1eee4"/>
+    <circle r="30" stroke="#ffcf59" stroke-dasharray="2 4" stroke-width="2" fill="none"/>
+    <circle r="14" fill="#ffcf59" stroke="#103239" stroke-width="5"/>
+    <circle r="5" fill="#103239"/>
+  </g>
+</svg>

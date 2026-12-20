@@ -6,6 +6,12 @@ Compare ICBC crash counts at Langley intersections before and after documented r
 Choose New Westminster to see ICBC’s yearly counts for Braid Street at Brunette Avenue, or search another exact intersection label. The municipality selector keeps coordinate coverage and project records tied to the selected city. Langley’s matched road-work comparisons still show the source project and complete years.
 <!-- /coolcode:guide -->
 
+## Explore an intersection
+
+In **Find a road**, try `88 Avenue at 208 Street` or `208 & 88`. Road terms can appear in either order. Check the full ICBC junction label above the comparison to distinguish turning lanes and similar names. **Clear search** restores the list while keeping the selected junction.
+
+Choose a bar or use **Excluded year** to move the comparison. The bars show annual counts for the selected measure, while the two figures above show annual averages. Stripes mark the reference year. When comparing equal complete periods around a project, grey bars show other years outside those periods. A missing period is shown as unavailable. The address bar follows the selected junction, year, measure and comparison period. Search terms stay out of the link.
+
 ## Published junction profiles
 
 [Browse documented road projects](https://coolcode.ca/crossingrecord/junctions/). Each profile links its municipal project record, the exact ICBC junction label and all available annual counts. For the comparison it takes the same number of consecutive complete calendar years immediately before and after the City’s project year. The last complete year is determined by the source retrieval date. Select “Open this junction and matched comparison on the map” to reproduce the chosen dates and junction. “All available years” remains the default when entering the map directly. Pages are regenerated from the checked dataset during publication. When the ICBC workbook rolls forward, its earlier complete years are retained for these matched projects with their original source-check dates. Newer official counts supersede earlier observations for the same year.
