@@ -10,6 +10,7 @@ from html import unescape
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from build import ROOT, build, metadata
 from junction_profiles import paired_years
+from corridors import ROADS, select
 from source_io import previous_project_years
 
 
@@ -61,7 +62,7 @@ class BuildTests(unittest.TestCase):
         directory = (site / "junctions/index.html").read_text()
         self.assertIn(base + "junctions/", urls)
         self.assertIn('href="./junctions/"', (site / "index.html").read_text())
-        self.assertEqual(len(urls), 2 + len(data["projectProfiles"]))
+        self.assertEqual(len(urls), 2 + len(data["projectProfiles"]) + len(ROADS))
         self.assertIn(base + "new-westminster/", urls)
         area = data["areas"]["new-westminster"]
         self.assertTrue(set(area["locations"]) <= set(area["sites"]))
@@ -83,6 +84,34 @@ class BuildTests(unittest.TestCase):
             for year, (total, casualty) in zip(data["years"], data["sites"][label]):
                 self.assertIn(f'<th scope="row">{year}</th><td>{total}</td><td>{casualty}</td>', page)
             self.assertNotIn(profile["year"], profile["pairedYears"])
+
+    def test_corridors_match_components_and_leave_out_partial_years(self):
+        data = {'years':[2023,2024,2025], 'retrieved':'2025-05-01',
+                'sites':{'200 ST & 88 AVE':[[3,1],[2,1],[60,30]],
+                         '64 AVE & 200 ST':[[1,0],[1,0],[40,9]],
+                         '200 ST OFFRAMP & 88 AVE':[[50,0]]*3,
+                         '200A ST & 88 AVE':[[30,0]]*3}}
+        years, rows = select(data,'langley','200 ST')
+        self.assertEqual(years,[2023,2024])
+        self.assertEqual([r[:3] for r in rows],[('200 ST & 88 AVE',5,2),('64 AVE & 200 ST',2,0)])
+        data['sites']['64 AVE & 200 ST'][0] = [1,2]
+        with self.assertRaises(ValueError):
+            select(data,'langley','200 ST')
+
+    def test_all_road_pages_link_back_to_actual_junctions(self):
+        build(self.root)
+        site = self.root / 'dist'
+        urls = {n.text for n in ET.parse(site / 'sitemap.xml').findall('.//{*}loc')}
+        data = json.loads((site / 'data/edition.json').read_text())
+        for slug,(municipality,token,*_) in ROADS.items():
+            route = f'roads/{slug}/'
+            page = unescape((site / route / 'index.html').read_text())
+            self.assertIn('./' + route,(site / 'index.html').read_text())
+            self.assertIn('https://coolcode.ca/crossingrecord/' + route,urls)
+            years, records = select(data,municipality,token)
+            self.assertEqual(page.count('<details>'),len(records))
+            for label,*_ in records:
+                self.assertIn(urlencode(dict(municipality=municipality,junction=label)),page)
 
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")

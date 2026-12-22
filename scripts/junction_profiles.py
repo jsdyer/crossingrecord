@@ -1,4 +1,5 @@
 """Publish source-backed comparisons for completed City projects in the ICBC edition."""
+from corridors import links, publish_roads
 from datetime import date
 from html import escape
 import json
@@ -31,6 +32,7 @@ def layout(title, description, canonical, prefix, heading, content, place="Langl
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)} · CoolCode</title><meta name="description" content="{escape(description, quote=True)}">
 <link rel="canonical" href="{escape(canonical, quote=True)}"><link rel="stylesheet" href="{prefix}style.css">
+<link rel="icon" href="{prefix}crossroads.svg">
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
 <body><main><nav aria-label="Site"><a href="https://coolcode.ca/">CoolCode.ca</a><a href="{prefix}">Crossing Record</a></nav>
 <header><p class="tool-name">{escape(place)}, British Columbia</p><h1>{escape(heading)}</h1><p>{escape(description)}</p></header>
@@ -132,10 +134,12 @@ def publish(stage, base):
         wording = f'ICBC records {total:,} named New Westminster junctions between {years[0]} and {years[-1]}. Search the municipality or compare the yearly crash counts at {label}.'
         content = f'<section><h2>{escape(label)}</h2><table><caption>ICBC annual reported crashes at the exact published junction label</caption><thead><tr><th scope="col">Year</th><th scope="col">All reported crashes</th><th scope="col">Casualty crashes</th></tr></thead><tbody>{rows}</tbody></table><p><a href="{escape(url, quote=True)}">Explore this junction and other New Westminster intersections</a></p></section>'
         content += f'<section><h2>Map and record coverage</h2><p>{mapped:,} of {total:,} named junctions have at least one approximate coordinate. {total-mapped} have no published point. Exact ICBC labels can join several roads or include turning lanes. Counts follow the municipality assigned by the source.</p><p>Casualty crashes are the subset of reported crashes involving injury or death. A zero in a year means the selected extract contains no matching report. Comparing personal risk would also require travel exposure over comparable periods.</p><p><a href="{escape(data["source"], quote=True)}">ICBC source workbook</a> · <a href="https://www.icbc.com/about-icbc/newsroom/Statistics">ICBC statistics and open-data licence</a></p></section>'
+        content += f'<section><h2>Compare complete roads</h2><ul>{links("../")}</ul></section>'
         target = stage / route
         target.mkdir()
         (target / 'index.html').write_text(layout('New Westminster intersection crash history', wording, base+route, '../', 'New Westminster intersection crash history', content, 'New Westminster'), encoding='utf-8')
         add_url(base + route)
+    publish_roads(stage, base, layout, add_url)
     ET.ElementTree(sitemap).write(stage / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     data["projectProfiles"] = profiles
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

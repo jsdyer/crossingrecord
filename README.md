@@ -4,6 +4,7 @@ Compare ICBC crash counts at Langley intersections before and after documented r
 
 <!-- coolcode:guide -->
 Choose New Westminster to see ICBC’s yearly counts for Braid Street at Brunette Avenue, or search another exact intersection label. The municipality selector keeps coordinate coverage and project records tied to the selected city. Langley’s matched road-work comparisons still show the source project and complete years.
+The road pages group junctions by exact street name. Check the complete ramp label before comparing an interchange with a single crossing.
 <!-- /coolcode:guide -->
 
 ## Explore an intersection
@@ -15,6 +16,10 @@ Choose a bar or use **Excluded year** to move the comparison. The bars show annu
 ## Published junction profiles
 
 [Browse documented road projects](https://coolcode.ca/crossingrecord/junctions/). Each profile links its municipal project record, the exact ICBC junction label and all available annual counts. For the comparison it takes the same number of consecutive complete calendar years immediately before and after the City’s project year. The last complete year is determined by the source retrieval date. Select “Open this junction and matched comparison on the map” to reproduce the chosen dates and junction. “All available years” remains the default when entering the map directly. Pages are regenerated from the checked dataset during publication. When the ICBC workbook rolls forward, its earlier complete years are retained for these matched projects with their original source-check dates. Newer official counts supersede earlier observations for the same year.
+
+## Road comparisons
+
+Register a road in `scripts/corridors.py` with its municipality, exact ICBC component and a reviewed explanation. The offline build adds its page, links and sitemap entry before publication. It sums only complete contiguous years, keeping full labels separate. Labels can appear on multiple roads. Expanding each row shows all yearly observations, including the year the interactive comparison sets aside. Recheck the coverage notes after source label changes. Test and publish with the same commands below.
 
 ## Sources and interpretation
 
